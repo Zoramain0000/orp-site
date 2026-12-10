@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="description" content="ORPHAN KNOWLEDGE — a global space to share knowledge and connect." />
+  <title>ORPHAN KNOWLEDGE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">O</span><span>ORPHAN <b>KNOWLEDGE</b></span></a>
+    <div class="top-actions">
+      <span id="connectionState" class="connection"><i></i> Connecting</span>
+      <button id="authOpen" class="btn btn-outline">Sign in</button>
+      <button id="logoutBtn" class="btn btn-danger hidden">Log out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar panel">
+      <div class="side-profile">
+        <div id="sideAvatar" class="avatar">?</div>
+        <div><strong id="sideName">Guest visitor</strong><small id="sideHandle">@guest</small></div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="feed"><span>⌂</span> Global feed</button>
+        <button class="nav-item" data-view="discover"><span>◎</span> Discover people</button>
+        <button class="nav-item" data-view="create"><span>＋</span> Create post</button>
+        <button class="nav-item" data-view="profile"><span>◉</span> My profile</button>
+      </nav>
+      <div class="side-note"><span class="live-dot"></span> Shared global community<br><small>Firebase-backed starter</small></div>
+      <div class="side-footer">ORPHAN KNOWLEDGE <span>v2.0</span></div>
+    </aside>
+
+    <main class="main">
+      <section class="hero panel">
+        <div>
+          <div class="eyebrow">KNOWLEDGE HAS NO BORDERS</div>
+          <h1>Think freely.<br><em>Share responsibly.</em></h1>
+          <p>A global space for ideas, questions, research, and community.</p>
+        </div>
+        <div class="hero-orbit"><div class="orbit-core">OK</div><span>GLOBAL<br>NETWORK</span></div>
+      </section>
+
+      <section id="feedView" class="view">
+        <div class="section-head"><div><div class="eyebrow">COMMUNITY STREAM</div><h2>Global feed</h2></div><button id="refreshFeed" class="btn btn-outline">↻ Refresh</button></div>
+        <div id="feedStatus" class="muted status-line">Loading public posts…</div>
+        <div id="feedList" class="feed-list"></div>
+      </section>
+
+      <section id="discoverView" class="view hidden">
+        <div class="section-head"><div><div class="eyebrow">FIND YOUR COMMUNITY</div><h2>Discover people</h2></div></div>
+        <div class="search-row"><input id="peopleSearch" placeholder="Search usernames or display names…" maxlength="60"><button id="searchPeople" class="btn btn-danger">Search</button></div>
+        <div id="peopleStatus" class="muted status-line">Search public profiles.</div>
+        <div id="peopleList" class="people-grid"></div>
+      </section>
+
+      <section id="createView" class="view hidden">
+        <div class="section-head"><div><div class="eyebrow">PUBLISH AN IDEA</div><h2>Create a post</h2></div></div>
+        <div class="panel form-panel">
+          <label for="postText">What would you like to share?</label>
+          <textarea id="postText" rows="7" maxlength="10000" placeholder="Share a thought, question, explanation, or useful resource…"></textarea>
+          <div class="form-bottom"><span id="postCount" class="muted">0 / 10,000</span><button id="publishPost" class="btn btn-danger">Publish post</button></div>
+          <p class="hint">Public posts are visible to anyone using this app. Do not post passwords, private contact details, or sensitive personal information.</p>
+        </div>
+      </section>
+
+      <section id="profileView" class="view hidden">
+        <div class="section-head"><div><div class="eyebrow">YOUR PUBLIC IDENTITY</div><h2>My profile</h2></div></div>
+        <div class="panel form-panel">
+          <div class="profile-preview"><div id="profileAvatar" class="avatar avatar-large">?</div><div><strong id="profileDisplay">Not signed in</strong><small id="profileUsername">@guest</small></div></div>
+          <label for="displayName">Display name</label><input id="displayName" maxlength="60" placeholder="Your display name">
+          <label for="username">Username</label><input id="username" maxlength="24" placeholder="lowercase_username">
+          <label for="bio">Bio</label><textarea id="bio" rows="3" maxlength="240" placeholder="A short public introduction…"></textarea>
+          <button id="saveProfile" class="btn btn-danger">Save profile</button>
+          <p class="hint">Balanced privacy: your display name, username, and bio are public. Your email address is not displayed in profile search.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rightbar">
+      <div class="panel info-card"><div class="eyebrow">PLATFORM STATUS</div><h3>Built for shared knowledge</h3><p>Profiles and public posts are stored in Firebase, not only in this browser.</p><div class="metric"><span>Authentication</span><b>Email / password</b></div><div class="metric"><span>Database</span><b>Cloud Firestore</b></div><div class="metric"><span>Hosting</span><b>Vercel</b></div></div>
+      <div class="panel info-card"><div class="eyebrow">COMMUNITY STANDARD</div><h3>Open discussion. Safer participation.</h3><p>Share lawful knowledge and debate ideas. Do not use the platform to threaten, exploit, harass, or expose another person’s private data.</p></div>
+    </aside>
+  </div>
+
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card panel">
+      <button id="authClose" class="modal-close" aria-label="Close">×</button>
+      <div class="eyebrow">YOUR GLOBAL ACCOUNT</div><h2 id="authTitle">Sign in</h2>
+      <div class="auth-tabs"><button id="signInTab" class="tab active">Sign in</button><button id="signUpTab" class="tab">Create account</button></div>
+      <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+      <div id="signupFields" class="hidden"><label for="signupName">Display name</label><input id="signupName" maxlength="60" placeholder="Your name"></div>
+      <button id="authSubmit" class="btn btn-danger full">Sign in</button>
+      <button id="resetPassword" class="text-button">Forgot password?</button>
+      <p id="authMessage" class="form-message"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/src.js"></script>
+</body>
+</html>

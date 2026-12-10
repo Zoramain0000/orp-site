@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Profile image uploads: authenticated user can manage only their own folder.
+    match /profile-media/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+    // Private user files: owner-only access, conservative size and MIME allowlist.
+    match /private/{uid}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('(image/.*|audio/.*|video/.*|application/pdf|text/plain)');
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

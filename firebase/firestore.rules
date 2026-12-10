@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function validText(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
+
+    // Public profile directory. Keep private data (email, phone, address) out of this collection.
+    match /profiles/{uid} {
+      allow read: if true;
+      allow create: if isSelf(uid)
+        && request.resource.data.uid == uid
+        && validText(request.resource.data.displayName, 60)
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9_]{3,24}$')
+        && (!('bio' in request.resource.data) || request.resource.data.bio is string && request.resource.data.bio.size() <= 240);
+      allow update: if isSelf(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','username','bio','updatedAt'])
+        && validText(request.resource.data.displayName, 60)
+        && request.resource.data.username.matches('^[a-z0-9_]{3,24}$')
+        && (!('bio' in request.resource.data) || request.resource.data.bio is string && request.resource.data.bio.size() <= 240);
+      allow delete: if false;
+    }
+
+    match /posts/{postId} {
+      allow read: if resource.data.visibility == 'public' || signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && validText(request.resource.data.body, 10000)
+        && request.resource.data.visibility == 'public'
+        && request.resource.data.likeCount == 0
+        && request.resource.data.likedBy is list
+        && request.resource.data.likedBy.size() == 0;
+      allow update: if signedIn()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy','likeCount'])
+        && request.resource.data.likedBy is list
+        && request.resource.data.likedBy.size() <= 500
+        && request.resource.data.likeCount is int
+        && request.resource.data.likeCount >= 0;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow read: if get(/databases/$(database)/documents/posts/$(postId)).data.visibility == 'public';
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && validText(request.resource.data.body, 1000)
+          && request.resource.data.keys().hasOnly(['uid','authorName','body','createdAt'])
+          && validText(request.resource.data.authorName, 60);
+        allow update, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    match /follows/{followId} {
+      allow read: if signedIn() && (resource.data.followerUid == request.auth.uid || resource.data.followingUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.followerUid == request.auth.uid
+        && request.resource.data.followingUid is string
+        && request.resource.data.followingUid != request.auth.uid
+        && followId == request.auth.uid + '_' + request.resource.data.followingUid;
+      allow delete: if signedIn() && resource.data.followerUid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Reports can be submitted by authenticated users. Only trusted server/admin tooling should review them.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && validText(request.resource.data.reason, 20)
+        && request.resource.data.reason.size() <= 1000;
+      allow read, update, delete: if false;
+    }
+
+    // Deny everything not explicitly allowed above.
+    match /{document=**} { allow read, write: if false; }
+  }
+}
